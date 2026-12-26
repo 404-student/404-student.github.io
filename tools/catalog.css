@@ -1,0 +1,57 @@
+#main.tool-catalog {
+  width: 100%;
+  padding-block: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.tool-catalog h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  color: #172f39;
+  text-shadow: 0 1px 10px #fff, 0 0 24px #fff;
+}
+
+.tool-catalog__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.tool-card,
+.tool-card:visited,
+.tool-card:hover {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tool-card .archive__item-excerpt {
+  margin: .6rem 0 0;
+  font-size: max(.75rem, 14px);
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+/* Keep the post card's gradient and shadow, with just a small zoom on the image. */
+.tool-card:hover,
+.tool-card:focus-within {
+  transform: none;
+}
+
+.tool-card .archive__item-card-cover img {
+  width: 100%;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tool-card:hover .archive__item-card-cover img,
+  .tool-card:focus-within .archive__item-card-cover img {
+    transform: scale(1.05);
+  }
+}
+
+@media (max-width: 760px) {
+  .tool-catalog__grid {
+    grid-template-columns: 1fr;
+  }
+}

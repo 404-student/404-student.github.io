@@ -1,0 +1,23 @@
+---
+layout: default
+title: "工具/游戏"
+permalink: /tools/
+---
+
+<link rel="stylesheet" href="{{ '/tools/catalog.css' | relative_url }}">
+<main id="main" class="tool-catalog">
+  <h1>{{ page.title | escape }}</h1>
+  <div class="tool-catalog__grid">
+    {% for item in site.data.tools %}
+      <a class="tool-card archive__item archive__item--card" href="{{ item.url | relative_url }}">
+        <div class="archive__item-card-cover" aria-hidden="true">
+          <img src="{{ item.image | relative_url }}" alt="" loading="lazy" decoding="async">
+        </div>
+        <div class="archive__item-card-content">
+          <h2 class="archive__item-title">{{ item.title | escape }}</h2>
+          <p class="archive__item-excerpt">{{ item.description | escape | newline_to_br }}</p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</main>

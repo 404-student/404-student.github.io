@@ -4,6 +4,8 @@ main:
     url: "/fortune/"
   - title: "每周推歌"
     url: "/music/"
+  - title: "工具/游戏"
+    url: "/tools/"
   # - title: "About"
   #   url: https://mmistakes.github.io/minimal-mistakes/about/
   # - title: "Sample Posts"

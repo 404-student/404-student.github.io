@@ -1,0 +1,43 @@
+---
+layout: default
+title: "滤镜世界"
+permalink: /tools/filter-world/
+classes: filter-world-page
+---
+
+<style>
+  body.filter-world-page {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .filter-world-page::before { background-image: none; }
+  .filter-world-page .masthead { flex: none; }
+  .filter-world-page .initial-content {
+    flex: 1 1 0;
+    min-height: 0;
+    position: relative;
+    background: #0d171d;
+  }
+  .filter-world-page .search-content { flex: 1 1 0; overflow: auto; }
+  .filter-world-page .page__footer { display: none; }
+  #main.filter-world {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    animation: none;
+  }
+  .filter-world iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>
+<main class="filter-world" id="main">
+  <iframe src="{{ '/tools/filter-world/player.html' | relative_url }}"
+          title="滤镜世界" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</main>
