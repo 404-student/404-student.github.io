@@ -1,43 +1,114 @@
----
-layout: default
-title: "滤镜世界"
-permalink: /tools/filter-world/
-classes: filter-world-page
----
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>滤镜世界</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background: #0d171d;
+      color: #fbf9ed;
+      font: 16px/1.65 system-ui, "Microsoft YaHei", sans-serif;
+    }
+    #unity-canvas { display: block; width: 100%; height: 100%; outline: none; }
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      overflow: auto;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 0%, #183d39, #0d171d 70%);
+    }
+    [hidden] { display: none !important; }
+    .screen > div { margin: auto; max-width: 30em; }
+    h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.2; margin: 0; }
+    p { color: #c3d4d4; margin: 18px 0; text-wrap: balance; }
+    strong { display: block; font-size: 19px; color: #faf9f0; margin-bottom: 6px; }
+    a { color: #a8f6e7; text-underline-offset: .3em; padding: .6em; }
+    progress { width: min(270px, 75vw); height: 8px; accent-color: #a8f6e7; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="0" aria-label="滤镜世界"></canvas>
+  <div id="unity-loading-bar" class="screen" role="status" hidden>
+    <div>
+      <h1>滤镜世界</h1>
+      <p>正在加载游戏…</p>
+      <progress aria-label="加载进度" max="1" value="0"></progress>
+    </div>
+  </div>
+  <div id="notice" class="screen" role="status">
+    <div>
+      <h1>滤镜世界</h1>
+      <p><strong id="reason">请启用 JavaScript</strong><span id="detail">启用后刷新页面即可加载游戏。</span></p>
+      <a href="../">返回工具/游戏</a>
+    </div>
+  </div>
+  <script>
+    const notice = document.querySelector('#notice');
+    const loading = document.querySelector('#unity-loading-bar');
+    const canvas = document.querySelector('#unity-canvas');
 
-<style>
-  body.filter-world-page {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .filter-world-page::before { background-image: none; }
-  .filter-world-page .masthead { flex: none; }
-  .filter-world-page .initial-content {
-    flex: 1 1 0;
-    min-height: 0;
-    position: relative;
-    background: #0d171d;
-  }
-  .filter-world-page .search-content { flex: 1 1 0; overflow: auto; }
-  .filter-world-page .page__footer { display: none; }
-  #main.filter-world {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    padding: 0;
-    max-width: none;
-    animation: none;
-  }
-  .filter-world iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-</style>
-<main class="filter-world" id="main">
-  <iframe src="{{ '/tools/filter-world/player.html' | relative_url }}"
-          title="滤镜世界" allow="autoplay; fullscreen" allowfullscreen></iframe>
-</main>
+    function showNotice(reason, detail) {
+      loading.hidden = true;
+      document.querySelector('#reason').textContent = reason;
+      document.querySelector('#detail').textContent = detail;
+      notice.hidden = false;
+    }
+
+    function loadFailed(error) {
+      console.error(error);
+      showNotice('游戏加载失败', '请检查网络后刷新，或用支持 WebGL 2 的电脑浏览器打开。');
+    }
+
+    function startGame() {
+      // A narrow desktop window can still use the keyboard and pointer lock.
+      const mobile = navigator.userAgentData?.mobile ||
+        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+        (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches);
+      if (mobile) {
+        showNotice('该游戏暂不适配手机端', '请用电脑打开本页，使用键盘和鼠标游玩。');
+        return;
+      }
+      if (!window.WebGL2RenderingContext || !canvas.requestPointerLock) {
+        showNotice('当前浏览器不支持游戏所需功能', '请使用支持 WebGL 2 和鼠标锁定的电脑浏览器。');
+        return;
+      }
+
+      notice.hidden = true;
+      loading.hidden = false;
+      const bar = loading.querySelector('progress');
+      const script = document.createElement('script');
+      script.src = 'Build/WebGL.loader.js';
+      script.onerror = loadFailed;
+      script.onload = async () => {
+        try {
+          await createUnityInstance(canvas, {
+            dataUrl: 'Build/WebGL.data?v=8d9326b347',
+            frameworkUrl: 'Build/WebGL.framework.js?v=2a6960d3a1',
+            codeUrl: 'Build/WebGL.wasm?v=0b704d3f66',
+            streamingAssetsUrl: 'StreamingAssets',
+            companyName: 'DefaultCompany',
+            productName: 'beyond-len',
+            productVersion: '0.1.0',
+            showBanner(message, type) {
+              if (type === 'error') loadFailed(message);
+              else console.warn(message);
+            }
+          }, value => { bar.value = value; });
+          loading.hidden = true;
+        } catch (error) {
+          loadFailed(error);
+        }
+      };
+      document.body.appendChild(script);
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
